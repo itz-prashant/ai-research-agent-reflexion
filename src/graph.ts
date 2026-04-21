@@ -1,4 +1,4 @@
-import { StateGraph, type GraphNode } from "@langchain/langgraph";
+import { END, START, StateGraph, type GraphNode } from "@langchain/langgraph";
 import { graphState, questionAnswerSchema } from "./state";
 import { groqllm } from "./model";
 import { AIMessage, SystemMessage } from "@langchain/core/messages";
@@ -26,6 +26,7 @@ Current time: ${currentDateTime}
   ]);
   return {
     messages: [new AIMessage(JSON.stringify(repsonse))],
+    iteration: 0
   };
 };
 
@@ -75,11 +76,26 @@ const llmStructure = groqllm.withStructuredOutput(questionAnswerSchema);
   ]);
   return {
     messages: [new AIMessage(JSON.stringify(repsonse))],
+    iteration: state.iteration + 1
   };
 
 };
 
-const workFlow = new StateGraph(graphState)
+export const workFlow = new StateGraph(graphState)
   .addNode("responder", responder)
   .addNode("searchExecutor", searchExecutor)
   .addNode("revisor", revisor)
+  .addEdge(START, 'responder')
+  .addEdge('responder', 'searchExecutor')
+  .addEdge('searchExecutor', 'revisor')
+  .addConditionalEdges('revisor', (state: typeof graphState.State)=>{
+
+    const MAX_ITERATION = 2
+    if(state.iteration >= MAX_ITERATION){
+            return END
+    }
+    return 'searchExecutor'
+  }, {
+    [END]: END,
+    searchExecutor: 'searchExecutor'
+  })

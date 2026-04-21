@@ -16,5 +16,6 @@ export const questionAnswerSchema = z.object({
 export type QusetionAnswer = z.infer<typeof questionAnswerSchema>
 
 export const graphState = Annotation.Root({
-    ...MessagesAnnotation.spec
+    ...MessagesAnnotation.spec,
+    iteration: Annotation<number>
 })
