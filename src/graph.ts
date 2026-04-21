@@ -2,6 +2,7 @@ import { StateGraph, type GraphNode } from "@langchain/langgraph";
 import { graphState, questionAnswerSchema } from "./state";
 import { groqllm } from "./model";
 import { AIMessage, SystemMessage } from "@langchain/core/messages";
+import { searchExecutor } from "./tools";
 
 const responder: GraphNode<typeof graphState> = async (state) => {
   const currentDateTime = new Date().toLocaleString("sv-SE");
@@ -29,3 +30,4 @@ Current time: ${currentDateTime}
 
 const workFlow = new StateGraph(graphState)
     .addNode('responder', responder)
+    .addNode('searchExecutor', searchExecutor)

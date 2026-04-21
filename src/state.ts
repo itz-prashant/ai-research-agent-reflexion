@@ -13,6 +13,8 @@ export const questionAnswerSchema = z.object({
     searchQuery: z.array(z.string()).describe('1-3 search queries for researching improvements to address the critique of your current answer.')
 })
 
+export type QusetionAnswer = z.infer<typeof questionAnswerSchema>
+
 export const graphState = Annotation.Root({
     ...MessagesAnnotation.spec
 })
